@@ -115,10 +115,10 @@
       <h1 class="serif">Reflet</h1>
       <p class="tagline serif">A mirror with a <em>delay</em>, for rehearsing magic.</p>
       <div class="cta">
-        <a class="btn primary" href="https://github.com/voising/reflet">View on GitHub</a>
-        <a class="btn ghost" href="#build">Build it yourself</a>
+        <a class="btn primary" href="https://github.com/voising/reflet/releases/latest/download/Reflet-1.0.zip">Download for Mac</a>
+        <a class="btn ghost" href="https://github.com/voising/reflet">View on GitHub</a>
       </div>
-      <p class="meta">Free and open source · macOS 15 or later · Apple silicon</p>
+      <p class="meta">Free and open source · macOS 15 or later · Apple silicon &amp; Intel · Notarized by Apple</p>
     </div>
     <figure class="stage" aria-hidden="true">
       <canvas id="stage"></canvas>
@@ -169,8 +169,8 @@
   </section>
 
   <section id="build">
-    <h2 class="serif">Build it yourself.</h2>
-    <p class="lede">Reflet is a small native app written in Swift. You'll need Xcode 26 and XcodeGen.</p>
+    <h2 class="serif">Get Reflet.</h2>
+    <p class="lede"><a href="https://github.com/voising/reflet/releases/latest/download/Reflet-1.0.zip">Download Reflet 1.0</a> (under 1 MB), unzip it and drag it to Applications. The first time you open it, allow camera access. Prefer to build it yourself? It's a small native Swift app; you'll need Xcode 26 and XcodeGen.</p>
 <pre><b>git clone https://github.com/voising/reflet.git</b>
 <b>cd reflet && xcodegen generate</b>
 <b>xcodebuild -scheme Reflet -configuration Release -derivedDataPath build CODE_SIGN_IDENTITY=-</b>

@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>A mirror with a delay, for rehearsing magic on your Mac.</b><br>
-  <a href="https://voising.github.io/reflet/">Website</a> · macOS 15+ · Apple silicon
+  <a href="https://github.com/voising/reflet/releases/latest/download/Reflet-1.0.zip"><b>Download</b></a> · <a href="https://voising.github.io/reflet/">Website</a> · macOS 15+ · Apple silicon &amp; Intel
 </p>
 
 ---
@@ -14,6 +14,10 @@
 Practising sleights in front of a mirror has a flaw: you watch your hands *while* doing the move, so you never see what the audience sees. Reflet turns your Mac's camera into a full-screen mirror, then lets you **delay the picture by a few seconds**. Do the move with your eyes on the spectator, and a moment later watch it back.
 
 There is no interface to speak of: just the camera picture, edge to edge, and one discreet control in the corner that fades away when you stop moving the mouse.
+
+## Install
+
+[Download Reflet 1.0](https://github.com/voising/reflet/releases/latest/download/Reflet-1.0.zip), unzip, and drag **Reflet** to Applications. It's signed and notarized, so it opens like any other app; allow camera access when asked.
 
 ## Features
 
@@ -51,6 +55,8 @@ open build/Build/Products/Release/Reflet.app
 ```
 
 Run the tests with `xcodebuild -scheme Reflet test`. They don't launch the app or touch the camera.
+
+`Tools/release.sh` builds a universal app signed with a Developer ID certificate, notarizes it, and publishes it as a GitHub release, tagged from `MARKETING_VERSION` in `project.yml`.
 
 ## How it works
 
