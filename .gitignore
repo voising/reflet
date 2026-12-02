@@ -1,0 +1,6 @@
+.DS_Store
+*.xcodeproj/
+/Reflet.app
+build/
+DerivedData/
+xcuserdata/

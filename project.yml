@@ -1,0 +1,55 @@
+name: Reflet
+options:
+  bundleIdPrefix: local.reflet
+  deploymentTarget:
+    macOS: "15.0"
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGN_IDENTITY: Apple Development
+    DEVELOPMENT_TEAM: VLZY44ZX2X
+targets:
+  Reflet:
+    type: application
+    platform: macOS
+    sources: [Sources, Resources]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: local.reflet.app
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ENABLE_HARDENED_RUNTIME: YES
+    info:
+      path: Support/Info.plist
+      properties:
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSApplicationCategoryType: public.app-category.entertainment
+        NSCameraUsageDescription: Reflet shows your camera as a mirror. Frames stay in memory and are never saved or sent anywhere.
+        NSCameraUseContinuityCameraDeviceType: true
+        # Hand gestures must not trigger macOS balloons/fireworks mid-trick.
+        NSCameraReactionEffectGesturesEnabledDefault: false
+    entitlements:
+      path: Support/Reflet.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.device.camera: true
+  # Unhosted on purpose: running the tests never launches the app.
+  RefletTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources: [Tests, Sources/DelayLine.swift]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: local.reflet.tests
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  Reflet:
+    build:
+      targets:
+        Reflet: all
+        RefletTests: [test]
+    test:
+      targets: [RefletTests]

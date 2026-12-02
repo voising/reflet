@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reflet: a mirror with a delay, for rehearsing magic</title>
+<meta name="description" content="Reflet turns your Mac's camera into a full-screen mirror you can delay by a few seconds, so you can watch your sleights the way an audience does.">
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #f3efe6; --dim: rgba(243,239,230,.62); --faint: rgba(243,239,230,.12);
+    --bg: #0b0b0e; --card: #14141a; --gold: #d8b878;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { background: var(--bg); color: var(--ink); font: 400 17px/1.6 Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 28px; }
+  .serif { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; letter-spacing: -.01em; }
+
+  /* Hero */
+  header { position: relative; padding: 120px 0 72px; text-align: center; overflow: hidden; }
+  header::before { content: ""; position: absolute; inset: -40% 20% auto; height: 760px;
+    background: radial-gradient(closest-side, rgba(216,184,120,.16), transparent); pointer-events: none; }
+  header img { width: 112px; height: 112px; filter: drop-shadow(0 18px 40px rgba(0,0,0,.6)); }
+  h1 { font-size: clamp(64px, 11vw, 128px); line-height: .95; margin-top: 18px; }
+  .tagline { font-size: clamp(22px, 3vw, 30px); color: var(--dim); margin-top: 14px; }
+  .tagline em { color: var(--gold); }
+  .cta { display: inline-flex; gap: 12px; margin-top: 40px; flex-wrap: wrap; justify-content: center; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: 999px;
+    text-decoration: none; font-weight: 500; font-size: 15px; transition: transform .2s, background .2s; }
+  .btn:hover { transform: translateY(-1px); }
+  .btn.primary { background: var(--ink); color: var(--bg); }
+  .btn.ghost { border: 1px solid var(--faint); }
+  .btn.ghost:hover { background: rgba(255,255,255,.04); }
+  .meta { margin-top: 18px; font-size: 13px; color: var(--dim); }
+
+  /* Screen mock */
+  .screen { position: relative; aspect-ratio: 16 / 10; border-radius: 18px; overflow: hidden; margin: 24px auto 0;
+    background: radial-gradient(120% 90% at 30% 20%, #4a3f38 0%, #241f1d 45%, #0f0d0c 100%);
+    box-shadow: 0 0 0 10px #1b1b20, 0 0 0 11px #2a2a31, 0 60px 120px -30px rgba(0,0,0,.9); }
+  .screen .lamp { position: absolute; inset: 0; background: radial-gradient(40% 55% at 70% 30%, rgba(255,226,180,.18), transparent 70%); }
+  /* An abstract fan of cards, standing in for your hands. */
+  .fan { position: absolute; left: 50%; top: 56%; width: 0; height: 0; }
+  .fan i { --w: clamp(64px, 11vw, 120px); position: absolute; width: var(--w); aspect-ratio: 5 / 7;
+    left: calc(var(--w) / -2); top: calc(var(--w) * -.7); border-radius: 9px;
+    background: linear-gradient(160deg, #f6f2ea, #ddd6c8); box-shadow: 0 10px 24px rgba(0,0,0,.35);
+    transform-origin: 50% 120%; animation: fan 9s ease-in-out infinite; }
+  .fan i:nth-child(1) { --r: -24deg } .fan i:nth-child(2) { --r: -12deg } .fan i:nth-child(3) { --r: 0deg }
+  .fan i:nth-child(4) { --r: 12deg } .fan i:nth-child(5) { --r: 24deg }
+  .fan i:nth-child(5)::after { content: "♠"; position: absolute; inset: 0; display: grid; place-items: center;
+    color: #121216; font-size: clamp(30px, 5vw, 56px); }
+  @keyframes fan { 0%, 12% { transform: rotate(0) } 35%, 70% { transform: rotate(var(--r)) } 92%, 100% { transform: rotate(0) } }
+  .pill { position: absolute; right: 3.2%; bottom: 5%; display: flex; align-items: center; height: 40px; border-radius: 999px;
+    background: rgba(0,0,0,.45); border: .5px solid rgba(255,255,255,.14); backdrop-filter: blur(8px);
+    font: 500 15px/1 Inter, sans-serif; font-variant-numeric: tabular-nums; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+  .pill span { padding: 0 14px; opacity: .85 } .pill b { font-weight: 500; min-width: 52px; text-align: center; }
+  .rec { position: absolute; left: 3.2%; bottom: 5%; font-size: 13px; color: var(--dim); letter-spacing: .02em; }
+
+  section { padding: 110px 0 0; }
+  h2 { font-size: clamp(40px, 5.5vw, 60px); line-height: 1.05; max-width: 14ch; }
+  .lede { color: var(--dim); max-width: 56ch; margin-top: 18px; font-size: 18px; }
+
+  /* Timeline */
+  .timeline { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; margin-top: 52px; border-radius: 16px; overflow: hidden; }
+  .timeline div { background: var(--card); padding: 30px 28px; }
+  .timeline small { color: var(--gold); font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+  .timeline h3 { font-size: 30px; margin: 8px 0 6px; }
+  .timeline p { color: var(--dim); font-size: 15px; }
+
+  /* Features */
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 44px 36px; margin-top: 56px; }
+  .grid h3 { font: 600 16px/1.4 Inter, sans-serif; margin-bottom: 6px; }
+  .grid h3::before { content: ""; display: block; width: 22px; height: 1px; background: var(--gold); margin-bottom: 16px; }
+  .grid p { color: var(--dim); font-size: 15px; }
+
+  /* Keys */
+  .keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin-top: 52px; }
+  .key { display: flex; align-items: center; gap: 16px; padding: 18px 20px; border-radius: 14px; background: var(--card); border: 1px solid var(--faint); }
+  kbd { display: inline-grid; place-items: center; min-width: 38px; height: 38px; padding: 0 10px; border-radius: 9px;
+    font: 500 15px Inter, sans-serif; background: linear-gradient(#2a2a31, #1d1d23); border: 1px solid #3a3a42;
+    box-shadow: 0 2px 0 #0a0a0c; }
+  .key span { color: var(--dim); font-size: 15px; }
+
+  pre { margin-top: 36px; padding: 24px 26px; border-radius: 14px; background: var(--card); border: 1px solid var(--faint);
+    overflow-x: auto; font: 14px/1.7 ui-monospace, "SF Mono", Menlo, monospace; color: var(--dim); }
+  pre b { color: var(--ink); font-weight: 400; }
+
+  footer { margin-top: 140px; padding: 36px 0 56px; border-top: 1px solid var(--faint); color: var(--dim); font-size: 14px;
+    display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+  @media (max-width: 720px) { .timeline { grid-template-columns: 1fr; } header { padding-top: 80px; } }
+  @media (prefers-reduced-motion: reduce) { .fan i { animation: none; transform: rotate(var(--r)); } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <img src="icon.png" alt="">
+    <h1 class="serif">Reflet</h1>
+    <p class="tagline serif">A mirror with a <em>delay</em>, for rehearsing magic.</p>
+    <div class="cta">
+      <a class="btn primary" href="https://github.com/voising/reflet">View on GitHub</a>
+      <a class="btn ghost" href="#build">Build it yourself</a>
+    </div>
+    <p class="meta">Free and open source · macOS 15 or later · Apple silicon</p>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="screen" role="img" aria-label="Reflet in full screen: the camera picture fills the display, with a small delay control in the bottom-right corner.">
+    <div class="lamp"></div>
+    <div class="fan"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="rec">what you did, 5 seconds ago</div>
+    <div class="pill"><span>−</span><b>5 s</b><span>+</span></div>
+  </div>
+
+  <section>
+    <h2 class="serif">See the trick the way they will.</h2>
+    <p class="lede">In front of a mirror, you watch your hands while you do the move, which is the one thing an audience never sees. Reflet shows you the camera picture a few seconds late, so you can perform for the spectator, then watch exactly what they saw.</p>
+    <div class="timeline">
+      <div><small>Now</small><h3 class="serif">Perform</h3><p>Eyes on your imaginary spectator, not the screen. Do the pass, the palm, the force.</p></div>
+      <div><small>+ 5 seconds</small><h3 class="serif">Watch</h3><p>Look up. The move plays back on the screen, flipped like a mirror, at full size.</p></div>
+      <div><small>Again</small><h3 class="serif">Refine</h3><p>Spot the flash, adjust the angle, go again. The mirror is still running.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="serif">Nothing on screen but you.</h2>
+    <div class="grid">
+      <div><h3>Full-screen mirror</h3><p>The camera picture fills the display, edge to edge, flipped like a real mirror. No title bar, no toolbar.</p></div>
+      <div><h3>One quiet control</h3><p>The delay lives in a small corner pill that disappears when you stop moving the mouse, along with the cursor.</p></div>
+      <div><h3>Instant replay</h3><p>The last ten seconds are always kept. Press 5 right after a move and it's already on screen.</p></div>
+      <div><h3>Up to 30 seconds</h3><p>Longer delays for full routines. When you need more footage than has been recorded, a short countdown shows how long until it catches up.</p></div>
+      <div><h3>No surprise fireworks</h3><p>macOS hand-gesture reactions are off by default, so a thumbs-up doesn't set off balloons mid-trick.</p></div>
+      <div><h3>Private by design</h3><p>Frames stay in memory and are never recorded or saved. The app is sandboxed and has no network access.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="serif">Made for standing back.</h2>
+    <p class="lede">You're a few steps from the Mac with a deck in your hands, so every control is a single key. Number keys work on AZERTY too, without Shift.</p>
+    <div class="keys">
+      <div class="key"><kbd>0</kbd>–<kbd>9</kbd><span>Delay in seconds; 0 is live</span></div>
+      <div class="key"><kbd>↑</kbd><kbd>↓</kbd><span>One second more or less</span></div>
+      <div class="key"><kbd>Space</kbd><span>Live ↔ last delay</span></div>
+      <div class="key"><kbd>Esc</kbd><span>Leave full screen</span></div>
+    </div>
+  </section>
+
+  <section id="build">
+    <h2 class="serif">Build it yourself.</h2>
+    <p class="lede">Reflet is a small native app written in Swift. You'll need Xcode 26 and XcodeGen.</p>
+<pre><b>git clone https://github.com/voising/reflet.git</b>
+<b>cd reflet && xcodegen generate</b>
+<b>xcodebuild -scheme Reflet -configuration Release -derivedDataPath build CODE_SIGN_IDENTITY=-</b>
+<b>open build/Build/Products/Release/Reflet.app</b></pre>
+  </section>
+
+  <footer>
+    <span>Reflet · MIT License</span>
+    <a href="https://github.com/voising/reflet">github.com/voising/reflet</a>
+  </footer>
+</div>
+</body>
+</html>
